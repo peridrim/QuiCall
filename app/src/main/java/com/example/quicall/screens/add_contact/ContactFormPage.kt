@@ -1,8 +1,6 @@
 package com.example.quicall.screens.add_contact
 
 import android.content.res.Configuration
-import android.net.Uri
-import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +37,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -50,10 +50,12 @@ import com.example.quicall.data.FormField
 import com.example.quicall.screens.components.InfoFieldsSection
 
 @Composable
-fun CreateContactPage(
+fun ContactFormPage(
     modifier: Modifier = Modifier,
     navController: NavHostController,
-    viewModel: AddContactPageViewModel = viewModel(),
+    viewModel: ContactFormPageViewModel = viewModel(),
+    isEditMode: Boolean,
+    contactId: String? = ""
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -78,28 +80,47 @@ fun CreateContactPage(
         }
     }
 
-    CreateContactContent(
+    LaunchedEffect(contactId, isEditMode) {
+        if (isEditMode) viewModel.fillEditContactFields(contactId)
+    }
+
+    ContactFormPageContent(
         modifier = modifier,
         uiState = uiState,
+        contactId = contactId,
         navController = navController,
+        isEditMode = isEditMode,
         onBackClicked = { navController.popBackStack() },
-        onTextFieldValueChange = { newValue, field -> viewModel.onTextFieldValueChange(newValue, field) },
-        showTextFieldError = { isTextVisible, isFieldEmpty, field -> viewModel.showTextFieldError(isTextVisible, isFieldEmpty, field) },
-        onSaveContact = { viewModel.onSaveContact() },
+        onTextFieldValueChange = { newValue, field ->
+            viewModel.onTextFieldValueChange(
+                newValue,
+                field
+            )
+        },
+        showTextFieldError = { isTextVisible, isFieldEmpty, field ->
+            viewModel.showTextFieldError(
+                isTextVisible,
+                isFieldEmpty,
+                field
+            )
+        },
+        onSaveContact = { contactId, editMode -> viewModel.onSaveContact(contactId, editMode) },
         onChooseImage = onChooseImage
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateContactContent(
+fun ContactFormPageContent(
     modifier: Modifier = Modifier,
-    uiState: AddContactUiState,
+    uiState: ContactFormPageUiState,
     navController: NavHostController? = null,
+    contactId: String? = null,
+    isEditMode: Boolean = false,
     onBackClicked: () -> Unit = {},
     onTextFieldValueChange: (String, FormField) -> Unit = { _, _ -> },
-    showTextFieldError: (Boolean, Boolean, FormField) -> Unit = { _, _, _ ->},
-    onSaveContact: () -> Boolean = { false },
+    showTextFieldError: (Boolean, Boolean, FormField) -> Unit = { _, _, _ -> },
+    onSaveContact: (String?, Boolean) -> Boolean = { _, _ -> false},
     onChooseImage: () -> Unit = {}
 ) {
 
@@ -114,7 +135,7 @@ fun CreateContactContent(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(text = "Create Contact") },
+                title = { Text(text = stringResource(R.string.create_contact_title)) },
                 navigationIcon = {
                     Icon(
                         modifier = Modifier
@@ -138,7 +159,6 @@ fun CreateContactContent(
                     .padding(paddingValues)
                     .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally,
-//                verticalArrangement = Arrangement.Center
             ) {
 
                 CreateProfilePhoto(
@@ -150,6 +170,8 @@ fun CreateContactContent(
                 InfoFieldsSection(
                     uiState = uiState,
                     navController = navController,
+                    contactId = contactId,
+                    isEditMode = isEditMode,
                     onBackClicked = onBackClicked,
                     onTextFieldValueChange = onTextFieldValueChange,
                     showTextFieldError = showTextFieldError,
@@ -179,6 +201,8 @@ fun CreateContactContent(
                         .weight(1f)
                         .imePadding()
                         .verticalScroll(scrollState),
+                    contactId = contactId,
+                    isEditMode = isEditMode,
                     onBackClicked = onBackClicked,
                     onTextFieldValueChange = onTextFieldValueChange,
                     showTextFieldError = showTextFieldError,
@@ -193,7 +217,7 @@ fun CreateContactContent(
 @Composable
 private fun CreateProfilePhoto(
     size: Dp,
-    uiState: AddContactUiState,
+    uiState: ContactFormPageUiState,
     onChooseImage: () -> Unit = {},
 ) {
     val asyncImage = rememberAsyncImagePainter(model = uiState.selectedImageUri)
@@ -246,8 +270,8 @@ private fun CreateProfilePhoto(
 @Preview
 @Composable
 fun CreateContactContentPreview() {
-    CreateContactContent(
+    ContactFormPageContent(
         modifier = Modifier.fillMaxSize(),
-        uiState = AddContactUiState()
+        uiState = ContactFormPageUiState()
     )
 }

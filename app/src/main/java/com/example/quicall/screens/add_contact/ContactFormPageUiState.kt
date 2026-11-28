@@ -1,10 +1,8 @@
 package com.example.quicall.screens.add_contact
 
 import android.net.Uri
-import com.example.quicall.R
-import com.example.quicall.data.FormField
 
-data class AddContactUiState(
+data class ContactFormPageUiState(
     val name: String = "",
     val lastName: String = "",
     val phoneNumber: String = "",

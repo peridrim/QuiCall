@@ -28,17 +28,19 @@ import androidx.navigation.NavController
 import com.example.quicall.R
 import com.example.quicall.data.Constants
 import com.example.quicall.data.FormField
-import com.example.quicall.screens.add_contact.AddContactUiState
+import com.example.quicall.screens.add_contact.ContactFormPageUiState
 
 @Composable
 fun InfoFieldsSection(
     modifier: Modifier = Modifier,
-    uiState: AddContactUiState,
+    uiState: ContactFormPageUiState,
     navController: NavController? = null,
+    contactId: String? = null,
+    isEditMode: Boolean = false,
     onBackClicked: () -> Unit = {},
     onTextFieldValueChange: (String, FormField) -> Unit = { _, _ -> },
     showTextFieldError: (Boolean, Boolean, FormField) -> Unit = { _, _, _ -> },
-    onSaveContact: () -> Boolean = { false }
+    onSaveContact: (String?, Boolean) -> Boolean = {_, _ -> false}
 ) {
     val nameFieldText = stringResource(R.string.text_field_label_name)
     val lastNameFieldText = stringResource(R.string.text_field_label_lastname)
@@ -187,7 +189,7 @@ fun InfoFieldsSection(
                     .weight(1f)
                     .aspectRatio(3f),
                 onClick = {
-                        if (onSaveContact()) navController?.popBackStack()
+                        if (onSaveContact(contactId, isEditMode)) navController?.popBackStack()
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,

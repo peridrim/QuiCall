@@ -17,8 +17,8 @@
     <string name="support_text_field_empty_name">Name is required</string>
     <string name="support_text_field_empty_last_name">Last name is required</string>
     <string name="support_text_field_empty_phone_number">Phone number is required</string>
-<!--    <string name=""></string>-->
-<!--    <string name=""></string>-->
+    <string name="create_contact_title">"Create Contact"</string>
+    <string name="edit_contact_title">"Edit Contact"</string>
 <!--    <string name=""></string>-->
 <!--    <string name=""></string>-->
 <!--    <string name=""></string>-->

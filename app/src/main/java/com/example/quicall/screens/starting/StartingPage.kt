@@ -50,6 +50,7 @@ fun StartingPage(
 
     StartingPageContent(
         modifier = modifier,
+        onContactClick = { contact -> navController.navigate("edit_contact/${contact.id}") },
         onCallAttempt = onCallAttempt,
         queryText = uiState.searchQuery,
         onQueryChange = { viewModel.onQueryChange(it) },
@@ -67,6 +68,7 @@ fun StartingPage(
 @Composable
 fun StartingPageContent(
     modifier: Modifier,
+    onContactClick: (Contact) -> Unit = {},
     onCallAttempt: (String) -> Unit = {},
     queryText: String = "",
     onQueryChange: (String) -> Unit = {},
@@ -122,13 +124,15 @@ fun StartingPageContent(
                         )
                         .width(calculatedWidth)
                         .height(calculatedHeight),
+                    onClick = onContactClick,
                     onCallAttempt = onCallAttempt,
                     phoneNumberToCall = phoneNumberToCall,
                     name = contact.firstName,
                     lastName = contact.lastName,
                     phoneNumber = contact.phoneNumber,
                     imageResourceId = contact.imageResId,
-                    onRemoveContact = { showRemoveDialog(contact) }
+                    onRemoveContact = { showRemoveDialog(contact) },
+                    currentContact = contact
                 )
             }
         }

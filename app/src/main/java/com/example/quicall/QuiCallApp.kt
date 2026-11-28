@@ -22,6 +22,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -34,12 +35,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import androidx.window.core.layout.WindowSizeClass
-import com.example.quicall.screens.add_contact.CreateContactPage
+import com.example.quicall.data.Constants
+import com.example.quicall.screens.add_contact.ContactFormPage
 import com.example.quicall.screens.starting.StartingPage
 import com.example.quicall.screens.starting.StartingPageModal
 import com.example.quicall.screens.starting.StartingPageViewModel
@@ -95,7 +99,7 @@ fun QuiCallApp() {
     }
 
     val currentSelectedIndex = when {
-        currentRoute == "add_contact" -> 1
+        currentRoute == Constants.ROUTE_DESTINATION_ADD_CONTACTS -> 1
         uiState.dialSheetState -> 2
         else -> 0
     }
@@ -104,6 +108,11 @@ fun QuiCallApp() {
     val isExpanded = windowSizeClass.isWidthAtLeastBreakpoint(
         WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND
     )
+
+    LaunchedEffect(currentRoute) {
+        if (currentRoute == Constants.ROUTE_DESTINATION_CONTACTS)
+            viewModel.refreshContacts()
+    }
 
     NavigationSuiteScaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -120,11 +129,17 @@ fun QuiCallApp() {
                     onClick = {
                         when (index) {
                             0, 1 -> {
-                                navController.navigate(if (index == 0)"contacts" else "add_contact") {
+                                navController.navigate(
+                                    if (index == 0)
+                                        Constants.ROUTE_DESTINATION_CONTACTS
+                                    else
+                                        Constants.ROUTE_DESTINATION_ADD_CONTACTS
+                                ) {
                                     popUpTo(navController.graph.startDestinationId) { saveState = true }
                                     restoreState = true
                                     launchSingleTop = true
                                 }
+                                viewModel.onDialShow(false)
                             }
                             2 -> {
                                 viewModel.onDialShow(true)
@@ -148,10 +163,10 @@ fun QuiCallApp() {
         Row(modifier = Modifier.fillMaxSize()) {
             NavHost(
                 navController = navController,
-                startDestination = "contacts",
+                startDestination = Constants.ROUTE_DESTINATION_CONTACTS,
                 modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
-                composable("contacts") {
+                composable(Constants.ROUTE_DESTINATION_CONTACTS) {
                     StartingPage(
                         Modifier.fillMaxSize(),
                         viewModel = viewModel,
@@ -160,10 +175,24 @@ fun QuiCallApp() {
                     )
                 }
 
-                composable(route = "add_contact") {
-                    CreateContactPage(
+                composable(route = Constants.ROUTE_DESTINATION_ADD_CONTACTS) {
+                    ContactFormPage(
                         Modifier.fillMaxSize(),
                         navController = navController,
+                        isEditMode = false
+                    )
+                }
+
+                composable(
+                    route = Constants.ROUTE_DESTINATION_EDIT_CONTACTS,
+                    arguments = listOf(navArgument("contactId") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val contactId = backStackEntry.arguments?.getString("contactId")
+                    ContactFormPage(
+                        Modifier.fillMaxSize(),
+                        navController = navController,
+                        isEditMode = true,
+                        contactId = contactId
                     )
                 }
             }

@@ -30,6 +30,15 @@ class StartingPageViewModel : ViewModel() {
         }
     }
 
+    fun refreshContacts() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                contacts = DataSource.dummyContacts.toList(),
+                filteredContacts = DataSource.dummyContacts.toList()
+            )
+        }
+    }
+
     fun removeContact() {
         val contactToDelete = _uiState.value.contactToRemove ?: return
         _uiState.update { currentState ->
@@ -144,10 +153,6 @@ class StartingPageViewModel : ViewModel() {
         _uiState.update { currentState ->
             currentState.copy(selectedPhoneNumber = selectedPhoneNumber)
         }
-    }
-
-    fun addContact(contact: Contact) {
-        //TODO: add contact form list
     }
 
     fun onQueryChange(currentText: String) {    //Creates a filtered list of contacts based on the current text

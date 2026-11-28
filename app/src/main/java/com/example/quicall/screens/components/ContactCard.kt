@@ -28,21 +28,25 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.quicall.R
+import com.example.quicall.data.model.Contact
 import com.example.quicall.ui.theme.QuiCallTheme
 
 @Composable
 fun ContactCard(
     modifier: Modifier = Modifier,
+    onClick: (Contact) -> Unit = {},
     name: String,
     lastName: String,
     phoneNumber: String,
     imageResourceId: Int?,
     onRemoveContact: () -> Unit = {},
     onCallAttempt: (String) -> Unit = {},
-    phoneNumberToCall: (String) -> Unit = {}
+    phoneNumberToCall: (String) -> Unit = {},
+    currentContact: Contact = Contact()
 ) {
     ElevatedCard(
         modifier = modifier,
+        onClick = { onClick(currentContact) },
         shape = MaterialTheme.shapes.medium
     ) {
         ListItem(
@@ -64,7 +68,6 @@ fun ContactCard(
             },
             headlineContent = {
                 Column(
-//                    modifier = Modifier.verticalScroll(rememberScrollState())
                     verticalArrangement = Arrangement.Center
                 ){
                     Text(

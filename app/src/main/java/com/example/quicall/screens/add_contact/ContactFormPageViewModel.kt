@@ -1,7 +1,6 @@
 package com.example.quicall.screens.add_contact
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.lifecycle.ViewModel
 import com.example.quicall.data.DataSource
 import com.example.quicall.data.FormField
@@ -10,8 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class AddContactPageViewModel: ViewModel() {
-    private val _uiState = MutableStateFlow(AddContactUiState())
+class ContactFormPageViewModel: ViewModel() {
+    private val _uiState = MutableStateFlow(ContactFormPageUiState())
     val uiState = _uiState.asStateFlow()
 
 
@@ -69,7 +68,19 @@ class AddContactPageViewModel: ViewModel() {
         }
     }
 
-    fun onSaveContact(): Boolean {
+    fun fillEditContactFields(contactId: String?) {
+        val contact = DataSource.dummyContacts.find { contact -> contact.id == contactId }
+        _uiState.update { currentState ->
+            currentState.copy(
+                name = contact?.firstName ?: "",
+                lastName = contact?.lastName ?: "",
+                phoneNumber = contact?.phoneNumber ?: "",
+                email = contact?.email ?: ""
+            )
+        }
+    }
+
+    fun onSaveContact(contactId: String?, editMode: Boolean): Boolean {
         val currentState = _uiState.value
         val isNameEmpty = currentState.name.isBlank()
         val isPhoneNumberEmpty = currentState.phoneNumber.isBlank()
@@ -94,13 +105,31 @@ class AddContactPageViewModel: ViewModel() {
             else -> {
                 showTextFieldError(isTextVisible = false, isFieldEmpty = false, field = FormField.UNSPECIFIED)
                 //TODO: Save contact
-                val newContact = Contact(
-                    id = (DataSource.dummyContacts.size + 1).toString(),
-                    firstName = currentState.name,
-                    lastName = currentState.lastName,
-                    phoneNumber = currentState.phoneNumber
-                )
-                DataSource.dummyContacts.add(newContact)
+
+                if (editMode) {
+                    val contactIndex = DataSource.dummyContacts.indexOfFirst { contact ->
+                        contact.id == contactId
+                    }
+                    if (contactIndex != -1) {// -1 is the out-of-bounds index of contactIndex
+                        val updatedContact = Contact(
+                            id = contactId!!,
+                            firstName = currentState.name,
+                            lastName = currentState.lastName,
+                            phoneNumber = currentState.phoneNumber
+                        )
+                        DataSource.dummyContacts[contactIndex] = updatedContact
+                        println(DataSource.dummyContacts)
+                    }
+
+                } else {
+                    val newContact = Contact(
+                        id = (DataSource.dummyContacts.size + 1).toString(),
+                        firstName = currentState.name,
+                        lastName = currentState.lastName,
+                        phoneNumber = currentState.phoneNumber
+                    )
+                    DataSource.dummyContacts.add(newContact)
+                }
                 println("TEST: Contact saved")
                 return true
             }
