@@ -115,7 +115,8 @@ class ContactFormPageViewModel: ViewModel() {
                             id = contactId!!,
                             firstName = currentState.name,
                             lastName = currentState.lastName,
-                            phoneNumber = currentState.phoneNumber
+                            phoneNumber = currentState.phoneNumber,
+                            email = currentState.email
                         )
                         DataSource.dummyContacts[contactIndex] = updatedContact
                         println(DataSource.dummyContacts)
@@ -126,7 +127,8 @@ class ContactFormPageViewModel: ViewModel() {
                         id = (DataSource.dummyContacts.size + 1).toString(),
                         firstName = currentState.name,
                         lastName = currentState.lastName,
-                        phoneNumber = currentState.phoneNumber
+                        phoneNumber = currentState.phoneNumber,
+                        email = currentState.email
                     )
                     DataSource.dummyContacts.add(newContact)
                 }

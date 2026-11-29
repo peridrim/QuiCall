@@ -91,6 +91,7 @@ fun QuiCallApp() {
             Manifest.permission.CALL_PHONE
         ) == PackageManager.PERMISSION_GRANTED
 
+
         if (hasPermission) {
             executeActualCall(phoneNumber)
         } else {
