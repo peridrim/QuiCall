@@ -1,5 +1,6 @@
 package com.example.quicall.screens.components
 
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,9 +28,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.quicall.R
 import com.example.quicall.data.model.Contact
 import com.example.quicall.ui.theme.QuiCallTheme
+import androidx.core.net.toUri
 
 @Composable
 fun ContactCard(
@@ -38,7 +41,7 @@ fun ContactCard(
     name: String,
     lastName: String,
     phoneNumber: String,
-    imageResourceId: Int?,
+    imageUri: String? = null,
     onRemoveContact: () -> Unit = {},
     onCallAttempt: (String) -> Unit = {},
     phoneNumberToCall: (String) -> Unit = {},
@@ -55,13 +58,19 @@ fun ContactCard(
                 .clip(MaterialTheme.shapes.medium),
             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
             leadingContent = {
-                Image(
-                    modifier =
-                        if (imageResourceId != null) Modifier
+                if (imageUri != null) {
+                    AsyncImage(
+                        model = imageUri.toUri(),
+                        modifier = Modifier
                             .size(dimensionResource(R.dimen.profile_image_size))
-                            .clip(shape = CircleShape)
-                            else Modifier.size(dimensionResource(R.dimen.profile_image_size)),
-                    painter = painterResource(imageResourceId ?: R.drawable.ic_person),
+                            .clip(shape = CircleShape),
+                        contentScale = ContentScale.Crop,
+                        contentDescription = null
+                    )
+                }
+                Image(
+                    modifier = Modifier.size(dimensionResource(R.dimen.profile_image_size)),
+                    painter = painterResource(R.drawable.ic_person),
                     contentScale = ContentScale.Crop,
                     contentDescription = null
                 )
@@ -150,7 +159,7 @@ fun ContactCardPreview() {
             name = "John",
             lastName = "Doe",
             phoneNumber = "123-456-7890",
-            imageResourceId = R.drawable.test_img,
+            imageUri = null,
         )
     }
 }

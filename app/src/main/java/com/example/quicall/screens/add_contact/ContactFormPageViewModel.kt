@@ -104,7 +104,6 @@ class ContactFormPageViewModel: ViewModel() {
 
             else -> {
                 showTextFieldError(isTextVisible = false, isFieldEmpty = false, field = FormField.UNSPECIFIED)
-                //TODO: Save contact
 
                 if (editMode) {
                     val contactIndex = DataSource.dummyContacts.indexOfFirst { contact ->
@@ -116,7 +115,8 @@ class ContactFormPageViewModel: ViewModel() {
                             firstName = currentState.name,
                             lastName = currentState.lastName,
                             phoneNumber = currentState.phoneNumber,
-                            email = currentState.email
+                            email = currentState.email,//TODO: Add image by changing imageResourse to imageUri
+                            imageUri = currentState.selectedImageUri?.toString()
                         )
                         DataSource.dummyContacts[contactIndex] = updatedContact
                         println(DataSource.dummyContacts)

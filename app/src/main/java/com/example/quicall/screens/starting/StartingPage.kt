@@ -130,7 +130,7 @@ fun StartingPageContent(
                     name = contact.firstName,
                     lastName = contact.lastName,
                     phoneNumber = contact.phoneNumber,
-                    imageResourceId = contact.imageResId,
+                    imageUri = contact.imageUri,
                     onRemoveContact = { showRemoveDialog(contact) },
                     currentContact = contact
                 )

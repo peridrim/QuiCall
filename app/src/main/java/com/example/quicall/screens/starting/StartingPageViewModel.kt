@@ -48,6 +48,7 @@ class StartingPageViewModel : ViewModel() {
                 contacts = updatedContacts,
                 filteredContacts = updatedFilteredContacts
             )
+
         }
     }
 

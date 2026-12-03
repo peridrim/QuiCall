@@ -9,5 +9,5 @@ data class Contact(
     val phoneNumber: String = "",
     val email: String = "",
     val isFavorite: Boolean = false,
-    @DrawableRes val imageResId: Int? = null
+    val imageUri: String? = null
 )
