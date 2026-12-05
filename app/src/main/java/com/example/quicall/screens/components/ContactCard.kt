@@ -67,13 +67,14 @@ fun ContactCard(
                         contentScale = ContentScale.Crop,
                         contentDescription = null
                     )
+                } else {
+                    Image(
+                        modifier = Modifier.size(dimensionResource(R.dimen.profile_image_size)),
+                        painter = painterResource(R.drawable.ic_person),
+                        contentScale = ContentScale.Crop,
+                        contentDescription = null
+                    )
                 }
-                Image(
-                    modifier = Modifier.size(dimensionResource(R.dimen.profile_image_size)),
-                    painter = painterResource(R.drawable.ic_person),
-                    contentScale = ContentScale.Crop,
-                    contentDescription = null
-                )
             },
             headlineContent = {
                 Column(

@@ -2,12 +2,14 @@ package com.example.quicall.screens.add_contact
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel
+import com.example.quicall.R
 import com.example.quicall.data.DataSource
 import com.example.quicall.data.FormField
 import com.example.quicall.data.model.Contact
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import androidx.core.net.toUri
 
 class ContactFormPageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(ContactFormPageUiState())
@@ -75,7 +77,8 @@ class ContactFormPageViewModel: ViewModel() {
                 name = contact?.firstName ?: "",
                 lastName = contact?.lastName ?: "",
                 phoneNumber = contact?.phoneNumber ?: "",
-                email = contact?.email ?: ""
+                email = contact?.email ?: "",
+                selectedImageUri = contact?.imageUri?.toUri()
             )
         }
     }
@@ -128,7 +131,8 @@ class ContactFormPageViewModel: ViewModel() {
                         firstName = currentState.name,
                         lastName = currentState.lastName,
                         phoneNumber = currentState.phoneNumber,
-                        email = currentState.email
+                        email = currentState.email,
+                        imageUri = currentState.selectedImageUri?.toString()
                     )
                     DataSource.dummyContacts.add(newContact)
                 }
