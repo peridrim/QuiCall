@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +47,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import coil.compose.rememberAsyncImagePainter
 import com.example.quicall.R
+import com.example.quicall.data.ContactsDataSource
 import com.example.quicall.data.FormField
 import com.example.quicall.screens.components.InfoFieldsSection
 
@@ -53,10 +55,20 @@ import com.example.quicall.screens.components.InfoFieldsSection
 fun ContactFormPage(
     modifier: Modifier = Modifier,
     navController: NavHostController,
-    viewModel: ContactFormPageViewModel = viewModel(),
     isEditMode: Boolean,
     contactId: String? = ""
 ) {
+
+    val context = LocalContext.current
+    val viewModel: ContactFormPageViewModel = viewModel(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return ContactFormPageViewModel(ContactsDataSource(context)) as T
+            }
+        }
+    )
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     var isPhotoPickerOpen by remember { mutableStateOf(false) }

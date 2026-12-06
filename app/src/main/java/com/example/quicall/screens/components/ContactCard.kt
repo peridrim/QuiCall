@@ -30,14 +30,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.quicall.R
-import com.example.quicall.data.model.Contact
+import com.example.quicall.data.DeviceContact
 import com.example.quicall.ui.theme.QuiCallTheme
 import androidx.core.net.toUri
 
 @Composable
 fun ContactCard(
     modifier: Modifier = Modifier,
-    onClick: (Contact) -> Unit = {},
+    onClick: (DeviceContact) -> Unit = {},
     name: String,
     lastName: String,
     phoneNumber: String,
@@ -45,7 +45,7 @@ fun ContactCard(
     onRemoveContact: () -> Unit = {},
     onCallAttempt: (String) -> Unit = {},
     phoneNumberToCall: (String) -> Unit = {},
-    currentContact: Contact = Contact()
+    currentContact: DeviceContact = DeviceContact("", "", "", "")
 ) {
     ElevatedCard(
         modifier = modifier,

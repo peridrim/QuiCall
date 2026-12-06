@@ -43,6 +43,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.window.core.layout.WindowSizeClass
 import com.example.quicall.data.Constants
+import com.example.quicall.data.ContactsDataSource
 import com.example.quicall.screens.add_contact.ContactFormPage
 import com.example.quicall.screens.starting.StartingPage
 import com.example.quicall.screens.starting.StartingPageModal
@@ -54,15 +55,43 @@ import kotlinx.coroutines.launch
 @Composable
 fun QuiCallApp() {
     val navController = rememberNavController()
-    val viewModel: StartingPageViewModel = viewModel()
+    val context = LocalContext.current
+    val viewModel: StartingPageViewModel = viewModel(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return StartingPageViewModel(ContactsDataSource(context)) as T
+            }
+        }
+    )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val context = LocalContext.current
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    val contactsPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            viewModel.refreshContacts()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val hasContactsPermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasContactsPermission) {
+            viewModel.refreshContacts()
+        } else {
+            contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+        }
+    }
 
     val executeActualCall: (String) -> Unit = { phoneNumber ->
 

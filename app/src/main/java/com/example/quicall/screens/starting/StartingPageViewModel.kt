@@ -7,8 +7,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import com.example.quicall.data.Constants
-import com.example.quicall.data.DataSource
-import com.example.quicall.data.model.Contact
+import com.example.quicall.data.ContactsDataSource
+import com.example.quicall.data.DeviceContact
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,13 +16,15 @@ import kotlinx.coroutines.flow.update
 import java.text.Normalizer
 import java.util.regex.Pattern
 
-class StartingPageViewModel : ViewModel() {
+class StartingPageViewModel(
+    private val contactsDataSource: ContactsDataSource
+) : ViewModel() {
     private val _uiState = MutableStateFlow(StartingPageUiState())
     val uiState: StateFlow<StartingPageUiState> = _uiState.asStateFlow()
 
     init {
         _uiState.update { currentState ->
-            val initialContacts = DataSource.dummyContacts
+            val initialContacts = contactsDataSource.getContacts()
             currentState.copy(
                 contacts = initialContacts,
                 filteredContacts = initialContacts
@@ -33,8 +35,8 @@ class StartingPageViewModel : ViewModel() {
     fun refreshContacts() {
         _uiState.update { currentState ->
             currentState.copy(
-                contacts = DataSource.dummyContacts.toList(),
-                filteredContacts = DataSource.dummyContacts.toList()
+                contacts = contactsDataSource.getContacts(),
+                filteredContacts = contactsDataSource.getContacts()
             )
         }
     }
@@ -65,7 +67,8 @@ class StartingPageViewModel : ViewModel() {
             )
         }
     }
-    fun showRemoveDialog(contact: Contact) {
+
+    fun showRemoveDialog(contact: DeviceContact) {
         _uiState.update { currentState ->
             currentState.copy(
                 contactToRemove = contact
@@ -105,7 +108,6 @@ class StartingPageViewModel : ViewModel() {
     }
 
     fun onDialDigitsChanged(newValue: TextFieldValue) {
-        // Επιτρέπουμε την αλλαγή ΜΟΝΟ αν το κείμενο δεν ξεπερνάει τα 10 ψηφία
         if (newValue.text.length <= 10) {
             _uiState.update { currentState ->
                 currentState.copy(dialDigits = newValue)
@@ -127,7 +129,6 @@ class StartingPageViewModel : ViewModel() {
 
             _uiState.update { currentState ->
                 currentState.copy(
-//                dialDigits = currentState.dialDigits.dropLast(1)
                     dialDigits = TextFieldValue(
                         text = newText,
                         selection = TextRange(newCursorPosition)
@@ -135,13 +136,9 @@ class StartingPageViewModel : ViewModel() {
                 )
             }
         }
-
-
     }
 
     fun makeCall(context: Context, phoneNumber: String) {
-//        val phoneNumber = _uiState.value.dialDigits.text
-
         if (phoneNumber.isNotBlank()) {
             val intent = Intent(Intent.ACTION_CALL).apply {
                 data = "tel:$phoneNumber".toUri()
@@ -156,7 +153,7 @@ class StartingPageViewModel : ViewModel() {
         }
     }
 
-    fun onQueryChange(currentText: String) {    //Creates a filtered list of contacts based on the current text
+    fun onQueryChange(currentText: String) {
         val cleanedCurrentText = currentText.normalizeForSearch()
 
         val allContacts = _uiState.value.contacts
@@ -183,5 +180,4 @@ fun String.normalizeForSearch(): String {
     return pattern.matcher(temp)
         .replaceAll("")
         .lowercase()
-//        .replace("ς", "σ")
 }

@@ -31,8 +31,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.quicall.R
+import com.example.quicall.data.DeviceContact
 import com.example.quicall.data.DataSource
-import com.example.quicall.data.model.Contact
 import com.example.quicall.screens.components.ContactCard
 import com.example.quicall.screens.components.TopBar
 import com.example.quicall.ui.theme.AnimationConstants
@@ -44,7 +44,7 @@ fun StartingPage(
     navController: NavHostController,
     viewModel: StartingPageViewModel = viewModel(),
     onCallAttempt: (String) -> Unit = {},
-    ) {
+) {
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -61,21 +61,19 @@ fun StartingPage(
         removeContact = { viewModel.removeContact() },
         phoneNumberToCall = { phoneNumber -> viewModel.phoneNumberToCall(phoneNumber) }
     )
-
-
 }
 
 @Composable
 fun StartingPageContent(
     modifier: Modifier,
-    onContactClick: (Contact) -> Unit = {},
+    onContactClick: (DeviceContact) -> Unit = {},
     onCallAttempt: (String) -> Unit = {},
     queryText: String = "",
     onQueryChange: (String) -> Unit = {},
-    filteredContacts: List<Contact> = emptyList(),
-    showRemoveDialog: (Contact) -> Unit = {},
+    filteredContacts: List<DeviceContact> = emptyList(),
+    showRemoveDialog: (DeviceContact) -> Unit = {},
     hideRemoveDialog: () -> Unit = {},
-    contactToRemove: Contact? = null,
+    contactToRemove: DeviceContact? = null,
     removeContact: () -> Unit = {},
     phoneNumberToCall: (String) -> Unit = {}
 ) {
@@ -113,7 +111,6 @@ fun StartingPageContent(
             ) { contact ->
                 ContactCard(
                     modifier = Modifier
-                        .padding(vertical = dimensionResource(R.dimen.card_vertical_padding))
                         .animateItem(
                             fadeInSpec = tween(AnimationConstants.CONTACT_CARD_FADE_IN),
                             fadeOutSpec = tween(AnimationConstants.CONTACT_CARD_FADE_OUT),
@@ -160,17 +157,6 @@ fun StartingPageContent(
                 }
             },
             title = { Text(text = stringResource(R.string.delete_contact)) },
-        )
-    }
-}
-
-@Preview
-@Composable
-fun StartingPagePreview() {
-    QuiCallTheme {
-        StartingPageContent(
-            Modifier.fillMaxSize(),
-            filteredContacts = DataSource.dummyContacts
         )
     }
 }

@@ -10,8 +10,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import androidx.core.net.toUri
+import com.example.quicall.data.ContactsDataSource
 
-class ContactFormPageViewModel: ViewModel() {
+class ContactFormPageViewModel(
+    private val contactsDataSource: ContactsDataSource
+): ViewModel() {
     private val _uiState = MutableStateFlow(ContactFormPageUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -71,7 +74,7 @@ class ContactFormPageViewModel: ViewModel() {
     }
 
     fun fillEditContactFields(contactId: String?) {
-        val contact = DataSource.dummyContacts.find { contact -> contact.id == contactId }
+        val contact = contactsDataSource.getContacts().find { contact -> contact.id == contactId }
         _uiState.update { currentState ->
             currentState.copy(
                 name = contact?.firstName ?: "",
